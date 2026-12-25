@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { castVote, goToVote, newTable, passPhone, startRound, takePhone } from '../src/engine/game.ts';
+import { castVote, goToVote, imposterCount, newTable, passPhone, startRound, takePhone } from '../src/engine/game.ts';
 import { restoreTable } from '../src/engine/restore.ts';
 import { seeded, tableOf } from './helpers.ts';
 
@@ -22,6 +22,16 @@ test('reopening during the pass covers the card and asks who has the phone', () 
   assert.equal(t.round?.inHand, true);
   assert.equal(reload(t).round?.inHand, false);
   assert.equal(reload(t).round?.turn, 0);
+});
+
+test('a saved pick can never give a group too many imposters', () => {
+  const t = tableOf(9);
+  const saved = (imposters: unknown) => reload({ ...t, options: { ...t.options, imposters } });
+  assert.equal(imposterCount(saved(3)), 3);
+  assert.equal(imposterCount(saved(50)), 3);
+  assert.equal(imposterCount(saved(0)), 1);
+  assert.equal(imposterCount(saved('two')), 1);
+  assert.equal(imposterCount({ ...saved(3), players: t.players.slice(0, 4) }), 1);
 });
 
 test('damaged saves fall back to something playable', () => {

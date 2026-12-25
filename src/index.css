@@ -402,22 +402,41 @@ button:disabled {
   font-size: 0.9rem;
   font-weight: 400;
 }
-.segments {
+.counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.counts button {
   display: flex;
-  gap: 0.35rem;
-}
-.segments button {
-  min-width: 2.9rem;
-  min-height: 2.9rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.6rem 0.35rem 0.7rem;
   border: 2px solid var(--line);
-  border-radius: 0.9rem;
+  border-radius: 1rem;
   background: transparent;
-  font-weight: 800;
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.2;
 }
-.segments button[aria-pressed='true'] {
+.counts b {
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+.counts button[aria-pressed='true'] {
   border-color: var(--main);
   background: var(--main);
   color: var(--main-text);
+}
+/* Too few players for this one. Only the number fades: the words say what it takes. */
+.counts button:disabled {
+  border-style: dashed;
+  color: var(--muted);
+}
+.counts button:disabled b {
+  opacity: 0.45;
 }
 .switch {
   flex: none;

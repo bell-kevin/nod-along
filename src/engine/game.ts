@@ -15,6 +15,10 @@ export interface Player {
 export interface Options {
   /** Ids of the word lists to draw from. */
   categories: string[];
+  /**
+   * How many imposters were asked for. A smaller group plays with fewer:
+   * see imposterCount.
+   */
   imposters: number;
   /** Shows the word's category to everyone, the imposter included. */
   showCategory: boolean;
@@ -80,11 +84,21 @@ export function newTable(): Table {
   };
 }
 
-/** The most imposters a group can have and still outnumber them comfortably. */
+/** One imposter for every three players, so the others always outnumber them. */
+const PLAYERS_PER_IMPOSTER = 3;
+export const MOST_IMPOSTERS = 3;
+
+/** How many players it takes to have this many imposters. */
+export const playersFor = (imposters: number): number => imposters * PLAYERS_PER_IMPOSTER;
+
+/** The most imposters a group of this size can have. */
 export function maxImposters(players: number): number {
-  if (players >= 9) return 3;
-  if (players >= 6) return 2;
-  return 1;
+  return Math.max(1, Math.min(MOST_IMPOSTERS, Math.floor(players / PLAYERS_PER_IMPOSTER)));
+}
+
+/** How many imposters the next round will have: the number picked, or as many as the group is big enough for. */
+export function imposterCount(table: Table): number {
+  return Math.min(table.options.imposters, maxImposters(table.players.length));
 }
 
 const cleanName = (name: string) => name.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME).trim();
@@ -105,10 +119,12 @@ export function addPlayer(table: Table, name: string): Table {
   return { ...table, players: [...table.players, { id, name: cleanName(name), score: 0 }] };
 }
 
+/**
+ * The number of imposters picked stays as it was, so taking a name out to fix
+ * a typo and adding it back doesn't quietly change it.
+ */
 export function removePlayer(table: Table, id: number): Table {
-  const players = table.players.filter((p) => p.id !== id);
-  const imposters = Math.min(table.options.imposters, maxImposters(players.length));
-  return { ...table, players, options: { ...table.options, imposters } };
+  return { ...table, players: table.players.filter((p) => p.id !== id) };
 }
 
 /** Moves a player one seat earlier, so the list can match where people sit. */
@@ -126,7 +142,7 @@ export function resetScores(table: Table): Table {
 
 export function setOptions(table: Table, options: Partial<Options>): Table {
   const next = { ...table.options, ...options };
-  next.imposters = Math.max(1, Math.min(next.imposters, maxImposters(table.players.length)));
+  next.imposters = Math.max(1, Math.min(next.imposters, MOST_IMPOSTERS));
   return { ...table, options: next };
 }
 
@@ -160,7 +176,7 @@ export function startRound(table: Table, rng: Rng): Table {
   if (!canStart(table)) return table;
   const { category, word, used } = drawWord(table, rng);
   const pool = table.players.map((p) => p.id);
-  const count = Math.min(table.options.imposters, maxImposters(pool.length));
+  const count = imposterCount(table);
   const imposters: number[] = [];
   while (imposters.length < count) {
     const id = pick(pool, rng);
@@ -170,6 +186,9 @@ export function startRound(table: Table, rng: Rng): Table {
   return {
     ...table,
     used,
+    // The number played becomes the pick, so a bigger group later on doesn't
+    // get more imposters unless someone asks for them.
+    options: { ...table.options, imposters: count },
     round: {
       phase: 'deal',
       category,

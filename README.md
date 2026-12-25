@@ -27,7 +27,7 @@ If the group can't agree on anyone, the imposter gets away.
 
 - **Word lists:** twelve family-friendly lists, from animals to Christmas, with 480 words. A word doesn't come up again until the lists you picked run out.
 - **Show the category:** on by default. Everyone sees it, so the imposter has something to go on. Turn it off for a harder game.
-- **Imposters:** up to two with 6 or more players, and up to three with 9 or more. Imposters don't know about each other.
+- **How many imposters:** one, two or three. It takes at least 6 players to have two and 9 to have three, so there's never more than one for every three players. Imposters don't know about each other.
 
 ## Keeping the secret
 

@@ -4,11 +4,14 @@ import {
   MAX_NAME,
   MAX_PLAYERS,
   MIN_PLAYERS,
+  MOST_IMPOSTERS,
   addPlayer,
   canStart,
+  imposterCount,
   maxImposters,
   movePlayerUp,
   nameProblem,
+  playersFor,
   removePlayer,
   resetScores,
   setOptions,
@@ -58,7 +61,8 @@ export function SetupScreen({ table, onChange, onStart, onHelp }: SetupProps) {
     onChange(setOptions(table, { categories }));
   };
   const allOn = options.categories.length === CATEGORIES.length;
-  const most = maxImposters(ready.players.length);
+  const most = maxImposters(players.length);
+  const count = imposterCount(table);
 
   return (
     <main className="setup">
@@ -142,6 +146,25 @@ export function SetupScreen({ table, onChange, onStart, onHelp }: SetupProps) {
         )}
       </section>
 
+      <section className="panel" aria-labelledby="how-many">
+        <h2 id="how-many">How many imposters?</h2>
+        <p className="muted">The more people playing, the more you can have.</p>
+        <div className="counts" role="group" aria-labelledby="how-many">
+          {Array.from({ length: MOST_IMPOSTERS }, (_, i) => i + 1).map((n) => (
+            <button
+              key={n}
+              type="button"
+              aria-pressed={count === n}
+              disabled={n > most}
+              onClick={() => onChange(setOptions(table, { imposters: n }))}
+            >
+              <b>{n}</b>{' '}
+              <span>{n > most ? `Needs ${playersFor(n)} players` : n === 1 ? 'imposter' : 'imposters'}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section className="panel" aria-labelledby="words">
         <div className="panel-head">
           <h2 id="words">Words about</h2>
@@ -167,23 +190,6 @@ export function SetupScreen({ table, onChange, onStart, onHelp }: SetupProps) {
 
       <section className="panel" aria-labelledby="options">
         <h2 id="options">Options</h2>
-        {most > 1 && (
-          <div className="option">
-            <span id="how-many">Imposters</span>
-            <div className="segments" role="group" aria-labelledby="how-many">
-              {Array.from({ length: most }, (_, i) => i + 1).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={options.imposters === n}
-                  onClick={() => onChange(setOptions(table, { imposters: n }))}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
         <label className="option">
           <span>
             Show the category

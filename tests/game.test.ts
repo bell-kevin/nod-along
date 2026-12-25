@@ -8,12 +8,14 @@ import {
   clueOrder,
   flipCards,
   goToVote,
+  imposterCount,
   leaveRound,
   maxImposters,
   movePlayerUp,
   nameProblem,
   newTable,
   passPhone,
+  playersFor,
   removePlayer,
   setOptions,
   settle,
@@ -52,12 +54,35 @@ test('a round needs three players and at least one word list', () => {
   assert.equal(startRound(tableOf(2), seeded(1)).round, null);
 });
 
-test('imposters stay well outnumbered, also after players leave', () => {
-  assert.deepEqual([3, 5, 6, 8, 9, 12].map(maxImposters), [1, 1, 2, 2, 3, 3]);
-  let t = setOptions(tableOf(9), { imposters: 5 });
-  assert.equal(t.options.imposters, 3);
-  t = removePlayer(t, 9);
-  assert.equal(t.options.imposters, 2);
+test('one imposter for every three players, up to three', () => {
+  assert.deepEqual([0, 3, 5, 6, 8, 9, 12].map(maxImposters), [1, 1, 1, 2, 2, 3, 3]);
+  for (const n of [1, 2, 3]) {
+    assert.equal(maxImposters(playersFor(n)), n);
+    if (n > 1) assert.equal(maxImposters(playersFor(n) - 1), n - 1);
+  }
+  // Asking for more than the group is big enough for gives the most it can have.
+  assert.equal(imposterCount(setOptions(tableOf(9), { imposters: 5 })), 3);
+  assert.equal(imposterCount(setOptions(tableOf(5), { imposters: 2 })), 1);
+});
+
+test('the number of imposters picked follows the group and survives fixing a name', () => {
+  let t = setOptions(tableOf(6), { imposters: 2 });
+  assert.equal(imposterCount(t), 2);
+  t = removePlayer(t, 6);
+  assert.equal(imposterCount(t), 1);
+  // Changing something else meanwhile doesn't lose the pick.
+  t = setOptions(t, { showCategory: false });
+  // Adding the name back brings the pick back.
+  assert.equal(imposterCount(addPlayer(t, 'Fay')), 2);
+  // Playing a round with one settles it: a bigger group stays at one until someone picks two.
+  t = startRound(t, seeded(4));
+  assert.equal(round(t).imposters.length, 1);
+  t = addPlayer(leaveRound(t), 'Fay');
+  assert.equal(imposterCount(t), 1);
+});
+
+test('growing the group never adds imposters by itself', () => {
+  assert.equal(imposterCount(tableOf(12)), 1);
 });
 
 test('every round has the right number of different imposters and a word from its category', () => {

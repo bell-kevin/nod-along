@@ -1,5 +1,5 @@
 /** Checks a saved table before using it, so a damaged save can't break the game. */
-import { MAX_NAME, MAX_PLAYERS, maxImposters, newTable } from './game.ts';
+import { MAX_NAME, MAX_PLAYERS, MOST_IMPOSTERS, newTable } from './game.ts';
 import type { Phase, Player, Round, Table } from './game.ts';
 import { CATEGORIES } from './words.ts';
 
@@ -56,7 +56,7 @@ export function restoreTable(value: unknown): Table {
       table.options.categories = CATEGORIES.map((c) => c.id).filter((id) => categories.includes(id));
     }
     if (isCount(imposters)) {
-      table.options.imposters = Math.max(1, Math.min(imposters, maxImposters(table.players.length)));
+      table.options.imposters = Math.max(1, Math.min(imposters, MOST_IMPOSTERS));
     }
     if (typeof showCategory === 'boolean') table.options.showCategory = showCategory;
   }
