@@ -4,6 +4,7 @@ import { DealScreen } from './components/DealScreen.tsx';
 import { Dialog } from './components/Dialog.tsx';
 import { GuessScreen } from './components/GuessScreen.tsx';
 import { Icon } from './components/Icons.tsx';
+import { OwnWordsDialog } from './components/OwnWordsDialog.tsx';
 import { RulesDialog } from './components/RulesDialog.tsx';
 import { ScoresScreen } from './components/ScoresScreen.tsx';
 import { SetupScreen } from './components/SetupScreen.tsx';
@@ -18,20 +19,26 @@ import { cryptoRng } from './lib/random.ts';
 import { load, save } from './lib/storage.ts';
 
 const KEY = 'nod-along:table';
+const WORDS_KEY = 'nod-along:words';
 
 export default function App() {
-  const [table, setTable] = useState<Table>(() => restoreTable(load(KEY)));
-  const [sheet, setSheet] = useState<'rules' | 'leave' | null>(null);
+  const [table, setTable] = useState<Table>(() => restoreTable(load(KEY), load(WORDS_KEY)));
+  const [sheet, setSheet] = useState<'rules' | 'leave' | 'words' | null>(null);
   const round = table.round;
   const playing = round !== null;
 
+  const { ownWords, ...rest } = table;
+  const saved = JSON.stringify(rest);
   useEffect(() => {
-    save(KEY, table);
-  }, [table]);
+    save(KEY, saved);
+  }, [saved]);
+  useEffect(() => {
+    save(WORDS_KEY, JSON.stringify(ownWords));
+  }, [ownWords]);
   useWakeLock(playing);
   useBackGuard(
-    playing,
-    useCallback(() => setSheet('leave'), []),
+    playing || sheet === 'words',
+    useCallback(() => setSheet((open) => (open === 'words' ? null : 'leave')), []),
   );
   // Each step starts at the top, whatever was scrolled before.
   useEffect(() => {
@@ -59,7 +66,7 @@ export default function App() {
           </button>
         </nav>
       )}
-      {!round && <SetupScreen table={table} onChange={setTable} onStart={start} onHelp={() => setSheet('rules')} />}
+      {!round && <SetupScreen table={table} onChange={setTable} onStart={start} onHelp={() => setSheet('rules')} onOwnWords={() => setSheet('words')} />}
       {round?.phase === 'deal' && <DealScreen {...step} round={round} />}
       {round?.phase === 'clues' && <CluesScreen {...step} round={round} />}
       {round?.phase === 'vote' && <VoteScreen {...step} round={round} />}
@@ -69,6 +76,7 @@ export default function App() {
         <ScoresScreen table={table} round={round} onAgain={() => start(table)} onLeave={leave} />
       )}
 
+      {sheet === 'words' && <OwnWordsDialog table={table} onChange={setTable} onClose={() => setSheet(null)} />}
       {sheet === 'rules' && <RulesDialog onClose={() => setSheet(null)} />}
       {sheet === 'leave' && (
         <Dialog

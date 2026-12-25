@@ -1,6 +1,7 @@
 /** Checks a saved table before using it, so a damaged save can't break the game. */
 import { MAX_NAME, MAX_PLAYERS, MOST_IMPOSTERS, newTable } from './game.ts';
 import type { Phase, Player, Round, Table } from './game.ts';
+import { OWN_ID, restoreOwnWords } from './ownWords.ts';
 import { CATEGORIES } from './words.ts';
 
 const PHASES: Phase[] = ['deal', 'clues', 'vote', 'verdict', 'guess', 'scores'];
@@ -46,14 +47,19 @@ function restoreRound(value: unknown, players: Player[]): Round | null {
   };
 }
 
-export function restoreTable(value: unknown): Table {
+/**
+ * `ownWords` is saved apart from the rest, so an older copy of the game that
+ * doesn't know about it, or a damaged save, can't take the words with it.
+ */
+export function restoreTable(value: unknown, ownWords?: unknown): Table {
   const table = newTable();
+  table.ownWords = restoreOwnWords(ownWords);
   if (!isObject(value)) return table;
   table.players = restorePlayers(value.players);
   if (isObject(value.options)) {
     const { categories, imposters, showCategory } = value.options;
     if (Array.isArray(categories)) {
-      table.options.categories = CATEGORIES.map((c) => c.id).filter((id) => categories.includes(id));
+      table.options.categories = [...CATEGORIES.map((c) => c.id), OWN_ID].filter((id) => categories.includes(id));
     }
     if (isCount(imposters)) {
       table.options.imposters = Math.max(1, Math.min(imposters, MOST_IMPOSTERS));

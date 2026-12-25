@@ -26,6 +26,7 @@ If the group can't agree on anyone, the imposter gets away.
 ### Options
 
 - **Word lists:** twelve family-friendly lists, from animals to Christmas, with 480 words. A word doesn't come up again until the lists you picked run out.
+- **Your own words:** add family names, inside jokes or anything else your group knows. Pass the phone so several people can add some: each word leaves the screen as soon as it's added. With five or more, they become one more list, called "Our own words", and you can play with only that one. The words are kept on that phone and never sent anywhere.
 - **Show the category:** on by default. Everyone sees it, so the imposter has something to go on. Turn it off for a harder game.
 - **How many imposters:** one, two or three. It takes at least 6 players to have two and 9 to have three, so there's never more than one for every three players. Imposters don't know about each other.
 
@@ -39,7 +40,7 @@ If the group can't agree on anyone, the imposter gets away.
 
 ## Offline
 
-After the first visit, the phone keeps a copy of the game, so it opens and plays with a weak signal or none. Players, scores and the round in progress are saved on the phone and never leave it.
+After the first visit, the phone keeps a copy of the game, so it opens and plays with a weak signal or none. Players, scores, your own words and the round in progress are saved on the phone and never leave it. Clearing the browser's data for the site clears them too.
 
 ## Running it yourself
 
@@ -56,7 +57,7 @@ Every push to `main` runs the tests and the build, then publishes the site to Gi
 
 ### How the code is laid out
 
-- `src/engine`: the rules, with no browser code. `game.ts` runs a round, `words.ts` holds the word lists, and `restore.ts` checks a saved game before using it.
+- `src/engine`: the rules, with no browser code. `game.ts` runs a round, `words.ts` holds the word lists, `ownWords.ts` handles the words players add, and `restore.ts` checks a saved game before using it.
 - `src/components`: one file per screen. `SecretCard.tsx` is the card that shows itself only while it's held.
 - `src/hooks`: keeping the screen on, and catching the Back button.
 - `src/sw.js`: the offline copy. The build fills in its file list.

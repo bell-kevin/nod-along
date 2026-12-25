@@ -2,7 +2,9 @@
  * The rules of the game, with no browser code. Every function returns a new
  * table, so the screens and the tests share one set of rules.
  */
+import { ownList } from './ownWords.ts';
 import { CATEGORIES } from './words.ts';
+import type { Category } from './words.ts';
 
 export type Rng = () => number;
 
@@ -57,6 +59,8 @@ export interface Round {
 export interface Table {
   players: Player[];
   options: Options;
+  /** Words the players added themselves. See ownWords.ts. */
+  ownWords: string[];
   /** Words already played, so they don't come up again until a list runs out. */
   used: string[];
   round: Round | null;
@@ -79,6 +83,7 @@ export function newTable(): Table {
   return {
     players: [],
     options: { categories: CATEGORIES.map((c) => c.id), imposters: 1, showCategory: true },
+    ownWords: [],
     used: [],
     round: null,
   };
@@ -146,15 +151,26 @@ export function setOptions(table: Table, options: Partial<Options>): Table {
   return { ...table, options: next };
 }
 
+/** Every list this table could play with: the built-in ones, and its own once that's long enough. */
+export function availableLists(table: Table): Category[] {
+  const own = ownList(table);
+  return own ? [...CATEGORIES, own] : CATEGORIES;
+}
+
+/** The lists that are switched on. */
+export function chosenLists(table: Table): Category[] {
+  return availableLists(table).filter((c) => table.options.categories.includes(c.id));
+}
+
 export function canStart(table: Table): boolean {
-  return table.players.length >= MIN_PLAYERS && table.options.categories.length > 0;
+  return table.players.length >= MIN_PLAYERS && chosenLists(table).length > 0;
 }
 
 const pick = <T>(items: T[], rng: Rng): T => items[Math.min(items.length - 1, Math.floor(rng() * items.length))];
 
 /** Draws a word nobody has played yet. When every chosen list is used up, they all start over. */
 function drawWord(table: Table, rng: Rng): { category: string; word: string; used: string[] } {
-  const chosen = CATEGORIES.filter((c) => table.options.categories.includes(c.id));
+  const chosen = chosenLists(table);
   let used = table.used;
   const left = () =>
     chosen.map((c) => ({ name: c.name, words: c.words.filter((w) => !used.includes(w)) })).filter((c) => c.words.length);

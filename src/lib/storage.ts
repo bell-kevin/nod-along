@@ -8,9 +8,9 @@ export function load(key: string): unknown {
   }
 }
 
-export function save(key: string, value: unknown): void {
+export function save(key: string, json: string): void {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(key, json);
   } catch {
     /* storage unavailable: the game still works, it just isn't saved */
   }

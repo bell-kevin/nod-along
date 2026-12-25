@@ -15,7 +15,11 @@ export const tintStyle = (playerId: number): CSSProperties => ({ '--tint': tint(
  * line. See .fit in index.css.
  */
 export const fitStyle = (text: string): CSSProperties =>
-  ({ '--longest': Math.max(4, ...text.split(/[\s-]+/).map((w) => w.length)) }) as CSSProperties;
+  ({
+    '--longest': Math.max(4, ...text.split(/[\s-]+/).map((w) => w.length)),
+    // A long phrase takes several lines, so it starts smaller.
+    ...(text.length > 20 && { '--most': '2.4rem' }),
+  }) as CSSProperties;
 
 /** "Ana", "Ana and Ben", "Ana, Ben and Cy". */
 export function joinNames(names: string[]): string {

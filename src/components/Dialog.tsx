@@ -7,10 +7,12 @@ interface DialogProps {
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  /** Sits at the top of the screen, clear of the phone's keyboard. */
+  top?: boolean;
 }
 
 /** A sheet that slides up from the bottom on phones and sits centred on bigger screens. */
-export function Dialog({ title, onClose, children, footer }: DialogProps) {
+export function Dialog({ title, onClose, children, footer, top }: DialogProps) {
   const ref = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   useEffect(() => {
@@ -19,12 +21,12 @@ export function Dialog({ title, onClose, children, footer }: DialogProps) {
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    ref.current?.focus();
+    (ref.current?.querySelector<HTMLElement>('[data-autofocus]') ?? ref.current)?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close.current();
       if (e.key !== 'Tab' || !ref.current) return;
       // Keep Tab inside the sheet while it's open.
-      const items = [...ref.current.querySelectorAll<HTMLElement>('button, a[href]')];
+      const items = [...ref.current.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input')];
       const edge = e.shiftKey ? items[0] : items[items.length - 1];
       if (document.activeElement === edge || document.activeElement === ref.current) {
         e.preventDefault();
@@ -39,7 +41,7 @@ export function Dialog({ title, onClose, children, footer }: DialogProps) {
   }, []);
 
   return (
-    <div className="backdrop" onClick={onClose}>
+    <div className={`backdrop ${top ? 'backdrop-top' : ''}`} onClick={onClose}>
       <div
         ref={ref}
         className="dialog"

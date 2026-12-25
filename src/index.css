@@ -389,6 +389,18 @@ button:disabled {
   background: var(--main);
   color: var(--main-text);
 }
+.chip:disabled {
+  border-style: dashed;
+}
+.own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+}
+.own p {
+  flex: 1 1 12rem;
+}
 .option {
   display: flex;
   align-items: center;
@@ -778,6 +790,30 @@ button:disabled {
     border-radius: var(--radius);
   }
 }
+.backdrop-top {
+  align-items: flex-start;
+}
+.backdrop-top .dialog {
+  border-radius: 0 0 var(--radius) var(--radius);
+  animation-name: drop;
+}
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .backdrop-top .dialog {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: 0;
+  }
+}
+@media (min-width: 40rem) {
+  .backdrop-top .dialog {
+    border-radius: var(--radius);
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-2rem);
+    opacity: 0;
+  }
+}
 @keyframes rise {
   from {
     transform: translateY(2rem);
@@ -832,6 +868,32 @@ button:disabled {
   color: var(--main-text);
   font-size: 0.9rem;
   font-weight: 800;
+}
+.tally {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 3rem;
+}
+.tally .btn {
+  flex: none;
+  margin-right: -0.75rem;
+}
+.btn-start {
+  align-self: flex-start;
+  margin-left: -0.75rem;
+}
+.own-words li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.own-words span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .points li {
   display: flex;
