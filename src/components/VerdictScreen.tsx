@@ -58,7 +58,7 @@ export function VerdictScreen({ table, round, onChange }: { table: Table; round:
       </div>
       {round.flipped ? (
         <button type="button" className="btn btn-main btn-big" onClick={() => onChange(afterVerdict(table))}>
-          {found.length ? 'One last chance' : 'See the word and scores'}
+          {found.length ? `Let ${joinNames(found)} guess the word` : 'See the word and scores'}
         </button>
       ) : (
         <button type="button" className="btn btn-main btn-big" onClick={() => onChange(flipCards(table))}>
