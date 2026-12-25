@@ -33,7 +33,8 @@ self.addEventListener('fetch', (event) => {
 /** The page itself: the newest one if the network answers soon, the saved one if not. */
 async function page(request) {
   const saved = await caches.open(CACHE).then((cache) => cache.match('./index.html'));
-  const fresh = fetch(request);
+  // Ask the site itself, not the browser's own cache, which can be ten minutes behind.
+  const fresh = fetch(request, { cache: 'no-cache' });
   if (!saved) return fresh;
   const late = new Promise((resolve) => setTimeout(() => resolve(saved), PATIENCE_MS));
   return Promise.race([fresh.then((res) => (res.ok ? res : saved)).catch(() => saved), late]);
