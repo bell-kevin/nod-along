@@ -25,14 +25,19 @@ export default function App() {
   const round = table.round;
   const playing = round !== null;
 
-  useEffect(() => save(KEY, table), [table]);
+  useEffect(() => {
+    save(KEY, table);
+  }, [table]);
   useWakeLock(playing);
   useBackGuard(
     playing,
     useCallback(() => setSheet('leave'), []),
   );
   // Each step starts at the top, whatever was scrolled before.
-  useEffect(() => window.scrollTo(0, 0), [round?.phase, round?.turn, round?.inHand]);
+  useEffect(() => {
+    // Newer browsers return a promise from scrollTo, and an effect must not return one.
+    window.scrollTo(0, 0);
+  }, [round?.phase, round?.turn, round?.inHand]);
 
   const start = (from: Table) => setTable(startRound(from, cryptoRng));
   const leave = () => {

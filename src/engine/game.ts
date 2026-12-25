@@ -60,7 +60,7 @@ export interface Table {
 
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 12;
-export const MAX_NAME = 16;
+export const MAX_NAME = 20;
 
 export const POINTS = {
   /** To everyone else, for each imposter the group catches. */

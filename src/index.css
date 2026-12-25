@@ -165,7 +165,14 @@ button:disabled {
 }
 .btn-main:disabled,
 .btn-ink:disabled {
-  opacity: 0.42;
+  background: rgb(20 35 31 / 0.14);
+  color: inherit;
+}
+@media (prefers-color-scheme: dark) {
+  .btn-main:disabled {
+    background: var(--surface-2);
+    color: var(--muted);
+  }
 }
 .btn-second {
   border: 2px solid var(--line);
