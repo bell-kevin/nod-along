@@ -79,28 +79,28 @@ export function SecretCard({ word, category, onShow }: SecretCardProps) {
         if (e.detail === 0 && finger.current === null && e.timeStamp - liftedAt.current > 1000) turn(!shown);
       }}
     >
-      {shown ? (
-        <>
-          <span className="card-label">{word === null ? 'You are the' : 'Your word is'}</span>
-          <span className="card-word fit" style={fitStyle(text)}>
-            {text}
-          </span>
-          <span className="card-note">
-            {word === null ? 'Listen closely and blend in.' : "Hint at it, but don't say it."}
-          </span>
-          {category && <span className="card-category">Category: {category}</span>}
-        </>
-      ) : (
-        <>
+      <span className="card-face">
+        {shown ? (
+          <>
+            <span className="card-label">{word === null ? 'You are the' : 'Your word is'}</span>
+            <span className="card-word fit" style={fitStyle(text)}>
+              {text}
+            </span>
+            <span className="card-note">
+              {word === null ? 'Listen closely and blend in.' : "Hint at it, but don't say it."}
+            </span>
+            {category && <span className="card-category">Category: {category}</span>}
+          </>
+        ) : (
           <span className="card-faces" aria-hidden="true">
-            <Face color="#2b6358" size="2.75rem" />
-            <Face color="#2b6358" size="2.75rem" />
-            <Face color="#2b6358" size="2.75rem" />
+            <Face color="#2b6358" size="3.25rem" />
+            <Face color="#2b6358" size="3.25rem" />
+            <Face color="#2b6358" size="3.25rem" />
           </span>
-          <span className="card-hold">Hold to look</span>
-          <span className="card-note">Let go and it covers itself.</span>
-        </>
-      )}
+        )}
+      </span>
+      {/* The thumb goes down here, so it doesn't sit on top of the word. */}
+      <span className="card-pad">{shown ? 'Let go to cover it' : 'Hold here to look'}</span>
     </button>
   );
 }
