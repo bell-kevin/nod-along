@@ -34,7 +34,7 @@ export function VoteScreen({ table, round, onChange }: { table: Table; round: Ro
                 aria-pressed={on}
                 onClick={() => toggle(p.id)}
               >
-                <Face size="2.5rem" mood={on ? 'surprised' : 'nod'} />
+                <Face size="2.1rem" mood={on ? 'surprised' : 'nod'} color={on ? '#fffdf6' : undefined} />
                 <span>{p.name}</span>
               </button>
             );
